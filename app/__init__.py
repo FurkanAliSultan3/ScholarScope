@@ -1,0 +1,1 @@
+"""ScholarScope application package."""
