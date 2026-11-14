@@ -1,0 +1,9 @@
+streamlit
+supabase
+tomli; python_version < "3.11"
+google-genai
+requests
+pymupdf
+msvc-runtime; platform_system == "Windows"
+tenacity
+pandas
