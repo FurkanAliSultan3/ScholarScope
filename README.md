@@ -1,30 +1,40 @@
 # ScholarScope
 
-Evidence-first AI research workspace for paper discovery, PDF analysis, citation-aware Q&A, comparison, theory evaluation, gap hypotheses, and experiment planning.
+ScholarScope is an AI research workspace built with Streamlit, Supabase, Gemini, and Groq.
 
-## Run
+## Setup
 
-```powershell
-py -m pip install -r requirements.txt
-Copy-Item .env.example .env
-# Edit .env and set SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY, and GEMINI_API_KEY.
-py -m streamlit run app/app.py
-```
+1. Create a Supabase project.
+2. Run [`sql/schema.sql`](./sql/schema.sql) in the Supabase SQL Editor.
+3. In Supabase Auth settings, disable **Confirm email** for the demo.
+4. Copy `.streamlit/secrets.toml.example` to `.streamlit/secrets.toml` and enter the required values described below.
+5. Install dependencies:
 
-Create an account in the app, or create one in Supabase first if email confirmation is enabled. Streamlit projects are scoped to the signed-in Supabase user. The FastAPI project endpoints require `Authorization: Bearer <access_token>`.
+   ```sh
+   python -m pip install -r requirements.txt
+   ```
 
-Paper Discovery searches OpenAlex and Semantic Scholar, supports year filters and pagination, deduplicates results, and stores recent search history per signed-in user and project. A Semantic Scholar API key is optional but can help with rate limits.
+6. Start the app:
 
-The Ask & Evidence screen retrieves passages from the active project's uploaded papers, sends only those passages to Gemini, and displays claims with citations to the retrieved chunk IDs. Paper comparison extracts methods, datasets, metrics, findings, and limitations; theory review separates supporting evidence, contradicting evidence, and unknowns. These AI-extracted fields cite retrieved passages, and missing evidence is shown explicitly. Set `GEMINI_MODEL` in `.env` to override the default model. A live Gemini request is required to verify the API key and provider configuration.
+   ```sh
+   streamlit run app.py
+   ```
 
-## API
+On Streamlit Community Cloud, add the same TOML contents to the app's **Settings > Secrets** instead of creating a local secrets file.
 
-```powershell
-py -m uvicorn app.main:app --reload
-```
+## Where to get each key
 
-API documentation will be available at `http://127.0.0.1:8000/docs`.
+| Setting | Where to get it | When it is needed |
+| --- | --- | --- |
+| `SUPABASE_URL` | [Supabase Dashboard](https://supabase.com/dashboard) > your project > Project Settings > API > Project URL | Required for every app session. |
+| `SUPABASE_PUBLISHABLE_KEY` | [Supabase Dashboard](https://supabase.com/dashboard) > your project > Project Settings > API Keys > Publishable key (`sb_publishable_...`) | Required for every app session. Never use a Supabase secret key. |
+| `GEMINI_API_KEY` | [Google AI Studio](https://aistudio.google.com/) > Get API key | Required for paper embeddings and retrieval. Used for text generation when `GROQ_API_KEY` is not set. |
+| `GROQ_API_KEY` | [Groq Console](https://console.groq.com/keys) | Optional; when set, Groq is used for chat, text generation, and structured summaries. |
+| `OPENALEX_API_KEY` | [OpenAlex Settings > API key](https://openalex.org/settings/api-key); create an account first | Needed for authenticated OpenAlex search and increased API access. |
+| `CONTACT_EMAIL` | Use an email address you monitor; it is not a provider-issued key | Needed for search requests that identify the application contact. |
+| `SEMANTIC_SCHOLAR_API_KEY` | [Semantic Scholar API key request](https://www.semanticscholar.org/product/api#api-key) | Optional; needed only for authenticated searches or higher rate limits. |
+| `GEMINI_MODEL` | [Google AI Studio model catalog](https://aistudio.google.com/models) | Optional; overrides Gemini text generation when Groq is not configured. |
+| `GROQ_MODEL` | [Groq model catalog](https://console.groq.com/docs/models) | Optional; defaults to `openai/gpt-oss-20b` when Groq is configured. |
+| `GEMINI_EMBEDDING_MODEL` | [Google AI Studio model catalog](https://aistudio.google.com/models) | Optional; set only to override the default embedding model. |
 
-The API uses Supabase Auth's `/auth/v1/user` endpoint to validate user access tokens. The publishable key is used only as the Supabase API key; never put the secret key in browser code, Streamlit source, or a checked-in file. A `.env` file is ignored by Git.
-
-The current SQLAlchemy database is local SQLite. Supabase Auth credentials do not configure Supabase Postgres.
+Never put the Supabase secret key in this project.

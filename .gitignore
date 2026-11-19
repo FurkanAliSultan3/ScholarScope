@@ -1,9 +1,6 @@
+.streamlit/secrets.toml
 .env
-.venv/
-venv/
 __pycache__/
-*.py[cod]
-.pytest_cache/
-data/*.db
-data/*.sqlite
-data/uploads/
+venv/
+.venv/
+*.pyc

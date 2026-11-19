@@ -1,10 +1,10 @@
-streamlit>=1.38
-fastapi>=0.115
-uvicorn>=0.30
-sqlalchemy>=2.0
-requests>=2.32
-python-dotenv>=1.0
-pymupdf>=1.24
-scikit-learn>=1.5
-numpy>=1.26
-pydantic>=2.8
+streamlit
+supabase
+tomli; python_version < "3.11"
+google-genai
+requests
+pymupdf
+msvc-runtime; platform_system == "Windows"
+tenacity
+pandas
+plotly
