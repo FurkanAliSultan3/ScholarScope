@@ -15,7 +15,7 @@ from .tools import AgentContext, build_tools, get_tool_declarations
 
 _MAX_TOOL_STEPS = 6
 _SUGGESTIONS_RE = re.compile(r"(?im)^SUGGESTIONS:\s*(.*)$")
-_SOURCE_RE = re.compile(r"\[S\d+\]")
+_SOURCE_RE = re.compile(r"\[(S\d+)\]|【(S\d+)】")
 _logger = logging.getLogger(__name__)
 
 
@@ -144,8 +144,16 @@ def _structured_refs(value: Any, key: str = "") -> set[str]:
     elif isinstance(value, str):
         if key == "ref" and re.fullmatch(r"S\d+", value):
             refs.add(f"[{value}]")
-        refs.update(_SOURCE_RE.findall(value))
+        refs.update(_normalized_source_refs(value))
     return refs
+
+
+def _normalized_source_refs(value: str) -> set[str]:
+    """Normalize ASCII and full-width citation markers to the canonical form."""
+    return {
+        f"[{match.group(1) or match.group(2)}]"
+        for match in _SOURCE_RE.finditer(value)
+    }
 
 
 def _response_content(response: Any) -> types.Content | None:
@@ -169,7 +177,7 @@ def _finish_result(
             "Which limitations matter most?",
             "Can we compare another paper?",
         ]
-    cited_refs = set(_SOURCE_RE.findall(answer))
+    cited_refs = _normalized_source_refs(answer)
     if structured is not None:
         cited_refs.update(_structured_refs(structured))
     sources = [

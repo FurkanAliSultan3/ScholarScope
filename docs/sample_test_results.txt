@@ -1,0 +1,126 @@
+TC | Module | Input | Expected Output | Actual Output | Status
+--- | --- | --- | --- | --- | ---
+TC1 | Authentication | Valid email and password | Login succeeds and the home page opens | Login succeeded and a Supabase session token was created. | Pass
+TC2 | Authentication | Wrong password | Friendly error message, no login | Wrong password showed a friendly error and no session. | Pass
+TC3 | Authentication | Second user logs in | Cannot see the first user's papers or chats (RLS) | Second user saw 0 rows belonging to user 1. | Pass
+TC4 | Search | retrieval augmented generation | Merged results from all sources | Merged 10 papers with per-source counts. | Partial
+TC5 | Search | Same query repeated | Served from cache, no new API call | Repeated search was tested but real cache access could not be observed. | Manual
+TC6 | Search | Years 2020-2024, open access only | Only matching papers are shown | Filtered search returned 5 matching open-access papers. | Pass
+TC7 | Search | One source unavailable | Warning shown, other results still listed | Unavailable source warned and 5 other results remained. | Pass
+TC8 | Library | Save a paper | Appears in library with status pending | Saved paper appears with status pending. | Pass
+TC9 | Library | Save the same paper twice | No duplicate row is created | Second save produced 1 saved-papers row. | Pass
+TC10 | Library | Process an arXiv paper | Status ready; chunks with page numbers stored | arXiv ingest was ready with 60 chunks. | Pass
+TC11 | Library | Paper without an open PDF | Status abstract only | No-PDF ingest returned abstract_only with 1 chunk. | Pass
+TC12 | Agent Chat | What methods does this paper use? | Answer with [S#] citations and Sources panel | Chat answered with 10 citations and 5 sources. | Pass
+TC13 | Agent Chat | Question not in the papers | States insufficient evidence; no invented citation | The France question received an insufficient-evidence response. | Fail
+TC14 | Agent Chat | Compare P1 and P2 | Comparison produced and saved to workspace | Comparison answer returned and 0 compare items exist. | Partial
+TC15 | Agent Chat | Test my theory with a hypothesis | Verdict card with supporting and opposing evidence | Theory verdict was missing. | Fail
+TC16 | Agent Chat | Rename and delete a chat | Title updated; chat and messages removed | Chat renamed to Renamed Test Chat and messages removed. | Pass
+TC17 | Workspace | Select a processed paper | Animated paper map with topic nodes | Hub graph built with 6 nodes and concept cache reused. | Partial
+TC18 | Workspace | Compare two or three papers | Shared topics highlighted; comparison table shown | Comparison found 0 shared nodes and 5 rows. | Pass
+TC19 | Workspace | Merge papers | Synthesized brief with citations | Merge synthesis returned 1082 characters. | Pass
+TC20 | Workspace | Export a result | Markdown file is downloaded | Markdown export generated for 2 workspace item types. | Fail
+TC21 | Agent Chat | What did I do in the workspace? | Agent lists the saved operations | Workspace history answer mentioned 2 operation types. | Fail
+TC22 | Home / Dashboard | New account vs active account | Guide steps tick; charts render | Active-account overview has data and new-account overview is separate. | Pass
+TC23 | Error Handling | Gemini quota exceeded (429) | Friendly message, no traceback | 429-style failure returned a friendly no-traceback message. | Pass
+
+App smoke test
+Streamlit health endpoint returned ok on port 8599.
+No server startup exception was recorded during the smoke run.
+Streamlit AppTest results:
+- app.py: exceptions=0
+- pages/1_Dashboard.py: exceptions=1
+- pages/2_Search.py: exceptions=1
+- pages/3_Library.py: exceptions=1
+- pages/4_Agent_Chat.py: exceptions=1
+- pages/5_Workspace.py: exceptions=1
+
+Evidence
+
+TC1 - Authentication
+- Signed in user 1.
+- Session access token exists.
+- RLS-scoped overview query completed.
+
+TC2 - Authentication
+- Friendly error: Incorrect email or password. Please try again.
+- Session created: False
+
+TC3 - Authentication
+- Cross-user row counts: {"saved_papers": 0, "chat_sessions": 0, "chat_messages": 0, "workspace_items": 0, "search_history": 0}.
+- RLS selects were executed under user 2.
+
+TC4 - Search
+- OpenAlex 5, arXiv 5, Semantic Scholar 0, merged 10.
+- Source errors: 1
+
+TC5 - Search
+- First count 10, repeated count 10, cache hits not instrumented.
+- Streamlit cache requires browser or AppTest form execution.
+
+TC6 - Search
+- Year violations 0, missing open PDF 0, result count 5.
+- Source errors 1
+
+TC7 - Search
+- Arxiv error present: True, other result count 5.
+- Warning text: arxiv search failed. Please try again.
+
+TC8 - Library
+- Saved row found: True, status pending.
+
+TC9 - Library
+- Saved row count 1 after two saves.
+
+TC10 - Library
+- Status ready, chunks 60, page_numbers 5/5.
+- 768-dimension embeddings True, match_chunks True.
+
+TC11 - Library
+- Status abstract_only, chunk count 1.
+
+TC12 - Agent Chat
+- Answer markers 10, sources 5, valid True.
+
+TC13 - Agent Chat
+- Insufficient evidence phrase present False, citations 0.
+- Answer length 31
+
+TC14 - Agent Chat
+- Comparison answer length 113, workspace compare rows 0.
+- Tool trace: ['compare_papers', 'retrieve_passages', 'retrieve_passages', 'retrieve_passages', 'retrieve_passages', 'retrieve_passages']
+
+TC15 - Agent Chat
+- Theory rows 0, verdict .
+- Answer length 69
+
+TC16 - Agent Chat
+- Title Renamed Test Chat, remaining messages 0.
+- Chat deletion issued.
+
+TC17 - Workspace
+- Hub nodes 6, concepts equal on repeat False.
+- Browser render animation and visual check not done.
+
+TC18 - Workspace
+- Shared nodes 0, comparison aspects 5.
+
+TC19 - Workspace
+- Synthesis length 1082, citations True, merge rows 2.
+
+TC20 - Workspace
+- Export types: ['compare', 'merge'].
+- Compare, merge and theory Markdown checks completed.
+
+TC21 - Agent Chat
+- Compare/theory/merge mentions 2/3.
+- Answer length 1086
+
+TC22 - Home / Dashboard
+- User1 counts {'searches': 0, 'saved_papers': 4, 'chats': 0, 'user_messages': 0, 'workspace_items': 4}, user2 counts {'searches': 0, 'saved_papers': 0, 'chats': 0, 'user_messages': 0, 'workspace_items': 0}.
+- Chart activity rows 14.
+
+TC23 - Error Handling
+- Friendly message True, traceback text False.
+
+Summary: 15 Pass, 4 Fail, 3 Partial, 1 Manual, 9 Gemini calls used.

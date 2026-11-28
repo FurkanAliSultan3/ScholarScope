@@ -1,0 +1,33 @@
+ScholarScope Test Bugs and Suggested Fixes
+
+TC4: One search source was unavailable during the merged search.
+Observed: The final run returned 10 merged papers with a provider source error.
+Suggested fix: Improve provider-specific retry and timeout handling, and show a stable source warning.
+
+TC13: The France question did not return the required insufficient-evidence statement.
+Observed: The answer was 31 characters and contained zero citation markers.
+Suggested fix: Strengthen the prompt and fallback logic for out-of-library general questions.
+
+TC14: The comparison was not saved to workspace.
+Observed: The agent called compare_papers, but zero compare workspace rows existed.
+Suggested fix: Verify tool arguments and persistence after compare_papers returns successfully.
+
+TC15: The theory test produced no verdict or theory workspace item.
+Observed: Structured Groq generation returned HTTP 400.
+Suggested fix: Validate the Groq JSON payload and reduce prompt size; add a safe insufficient-evidence fallback.
+
+TC17: Repeat concept extraction did not reuse identical concepts.
+Observed: The first and repeat concept structures differed.
+Suggested fix: Investigate concept cache write timing and provider failures; ensure deterministic cached data.
+
+TC20: Theory Markdown export was unavailable.
+Observed: Export produced compare and merge Markdown but no theory item.
+Suggested fix: Preserve theory items and export them even when provider generation is degraded.
+
+TC21: Workspace history omitted one required operation type.
+Observed: The answer mentioned only 2 of compare, theory, and merge.
+Suggested fix: Fix workspace tool arguments and ensure all saved operation types are included in the answer.
+
+AppTest: Standalone page tests raised StreamlitPageNotFoundError for app.py links.
+Observed: Dashboard, Search, Library, Agent Chat, and Workspace returned one exception each.
+Suggested fix: Run AppTest with a navigation entrypoint or update page_link targets for headless testing.
